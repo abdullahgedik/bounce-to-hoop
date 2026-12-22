@@ -27,6 +27,7 @@ public class BallSticky : MonoBehaviour
     private Vector2 _lastVelocity;
 
     public bool IsSticky => _isSticky;
+    public bool IsStuck => _isStuck;
 
     private void Awake()
     {
@@ -61,17 +62,19 @@ public class BallSticky : MonoBehaviour
 
     private void OnCollisionEnter2D(Collision2D collision)
     {
-        TryStick(collision);
+        if (_isSticky)
+            TryStick(collision);
     }
 
     private void OnCollisionStay2D(Collision2D collision)
     {
-        TryStick(collision);
+        if (_isSticky)
+            TryStick(collision);
     }
 
     public void SetSticky(bool isSticky)
     {
-        if (!isSticky)
+        if (_isSticky && !isSticky)
             Release();
 
         _isSticky = isSticky;
@@ -85,9 +88,9 @@ public class BallSticky : MonoBehaviour
         _spriteRenderer.sprite = _isSticky ? _stickyBallSprite : _normalBallSprite;
     }
 
-    private void TryStick(Collision2D collision)
+    public void TryStick(Collision2D collision)
     {
-        if (!_isSticky || _isStuck || Time.time < _canStickTime || collision.contactCount == 0)
+        if (_isStuck || Time.time < _canStickTime || collision.contactCount == 0)
             return;
 
         _isStuck = true;
@@ -105,6 +108,9 @@ public class BallSticky : MonoBehaviour
     {
         float radius = _circleCollider.radius * Mathf.Max(Mathf.Abs(transform.lossyScale.x), Mathf.Abs(transform.lossyScale.y));
         Vector2 normal = contact.normal;
+        if (Vector2.Dot(normal, _lastPosition - contact.point) < 0f)
+            normal = -normal;
+
         Vector2 step = _lastVelocity * Time.fixedDeltaTime;
         float approachSpeed = Vector2.Dot(step, normal);
 
