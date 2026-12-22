@@ -50,12 +50,16 @@ public class BallMovement : MonoBehaviour
     private void OnEnable()
     {
         GameManager.OnPauseToggle += GamePauseToggle;
+        GameManager.OnLevelWon += EndInput;
+        GameManager.OnGameOver += EndInput;
         RenderPipelineManager.beginCameraRendering += UpdateLine;
     }
 
     private void OnDisable()
     {
         GameManager.OnPauseToggle -= GamePauseToggle;
+        GameManager.OnLevelWon -= EndInput;
+        GameManager.OnGameOver -= EndInput;
         RenderPipelineManager.beginCameraRendering -= UpdateLine;
         if (_throwCooldownRoutine != null)
             StopCoroutine(_throwCooldownRoutine);
@@ -142,12 +146,24 @@ public class BallMovement : MonoBehaviour
     {
         _isGamePaused = paused;
 
-        if (paused && _isDragging)
-        {
-            _isDragging = false;
-            _line.enabled = false;
-            OnAimEnd?.Invoke();
-        }
+        if (paused)
+            CancelDrag();
+    }
+
+    private void EndInput()
+    {
+        _isGamePaused = true;
+        CancelDrag();
+    }
+
+    private void CancelDrag()
+    {
+        if (!_isDragging)
+            return;
+
+        _isDragging = false;
+        _line.enabled = false;
+        OnAimEnd?.Invoke();
     }
 
     private void SetLine()

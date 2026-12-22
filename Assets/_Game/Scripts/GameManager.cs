@@ -2,16 +2,12 @@ using System;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.InputSystem;
-using DG.Tweening;
 
 public class GameManager : MonoBehaviour
 {
     public static event Action<bool> OnPauseToggle;
-
-    [Header("References")]
-    [SerializeField] private GameObject _pauseMenu;
-    [SerializeField] private GameObject _gameOverMenu;
-    [SerializeField] private GameObject _levelWonScreen;
+    public static event Action OnGameOver;
+    public static event Action OnLevelWon;
 
     [Header("Debug & Test")]
     [SerializeField] private bool _isTestLevel = false;
@@ -19,6 +15,7 @@ public class GameManager : MonoBehaviour
     private bool _isGamePaused = false;
     private bool _ballIsDead = false;
     private bool _isLevelWon = false;
+    private bool _isLoadingScene = false;
     private InputAction _pauseAction;
 
     void Awake()
@@ -51,26 +48,42 @@ public class GameManager : MonoBehaviour
         }
     }
 
+    public bool IsTestLevel => _isTestLevel || SceneManager.GetActiveScene().buildIndex < 0;
+
     public void PlayerIsDead()
     {
-        _ballIsDead = true;
         GameOver();
+    }
+
+    private void ResetPause()
+    {
+        if (!_isGamePaused)
+            return;
+
+        _isGamePaused = false;
+        Time.timeScale = 1f;
     }
 
     public void PauseGame()
     {
-        if (_ballIsDead || _isLevelWon)
+        if (_ballIsDead || _isLevelWon || _isLoadingScene)
             return;
 
         _isGamePaused = !_isGamePaused;
         Time.timeScale = _isGamePaused ? 0f : 1f;
-        _pauseMenu.SetActive(_isGamePaused);
+
         OnPauseToggle?.Invoke(_isGamePaused);
     }
 
     public void GameOver()
     {
-        _gameOverMenu.SetActive(true);
+        if (_ballIsDead || _isLevelWon || _isLoadingScene)
+            return;
+
+        _ballIsDead = true;
+        ResetPause();
+
+        OnGameOver?.Invoke();
     }
 
     public void Retry()
@@ -80,22 +93,38 @@ public class GameManager : MonoBehaviour
 
     public void NextScene()
     {
-        if (IsTestLevel())
+        if (_isLoadingScene)
+            return;
+
+        if (IsTestLevel)
         {
             ReloadCurrentScene();
             return;
         }
 
-        SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex + 1);
+        int nextIndex = SceneManager.GetActiveScene().buildIndex + 1;
+
+        if (nextIndex >= SceneManager.sceneCountInBuildSettings)
+            nextIndex = 0;
+
+        LoadScene(nextIndex);
     }
 
-    private bool IsTestLevel()
+    private void LoadScene(int buildIndex)
     {
-        return _isTestLevel || SceneManager.GetActiveScene().buildIndex < 0;
+        _isLoadingScene = true;
+        Time.timeScale = 1f;
+        SceneManager.LoadScene(buildIndex);
     }
 
-    private static void ReloadCurrentScene()
+    private void ReloadCurrentScene()
     {
+        if (_isLoadingScene)
+            return;
+
+        _isLoadingScene = true;
+        Time.timeScale = 1f;
+
         Scene scene = SceneManager.GetActiveScene();
 
 #if UNITY_EDITOR
@@ -113,13 +142,20 @@ public class GameManager : MonoBehaviour
 
     public void LoadMainMenu()
     {
-        SceneManager.LoadScene(0);
+        if (_isLoadingScene)
+            return;
+
+        LoadScene(0);
     }
 
     public void LevelWon()
     {
+        if (_isLevelWon || _ballIsDead || _isLoadingScene)
+            return;
+
         _isLevelWon = true;
-        _levelWonScreen.SetActive(true);
-        DOVirtual.DelayedCall(2f, NextScene).SetLink(gameObject);
+        ResetPause();
+
+        OnLevelWon?.Invoke();
     }
 }

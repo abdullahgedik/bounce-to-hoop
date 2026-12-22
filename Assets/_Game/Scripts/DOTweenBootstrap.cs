@@ -7,5 +7,6 @@ public static class DOTweenBootstrap
     private static void Initialize()
     {
         DOTween.Init();
+        DOTween.SetTweensCapacity(2000, 500);
     }
 }
