@@ -58,8 +58,11 @@ public class ButtonJuice : MonoBehaviour, IPointerEnterHandler, IPointerExitHand
 
     public void OnPointerDown(PointerEventData eventData)
     {
-        if (CanReact)
-            ScaleTo(ToScale(_pressScale), Ease.OutQuad);
+        if (!CanReact)
+            return;
+
+        ScaleTo(ToScale(_pressScale), Ease.OutQuad);
+        AudioManager.PlaySfx("Click");
     }
 
     public void OnPointerUp(PointerEventData eventData)

@@ -51,6 +51,19 @@ public class AudioManager : MonoBehaviour
         s.source.Play();
     }
 
+    public static void PlaySfx(string name, float volumeScale = 1f, float pitchJitter = 0f)
+    {
+        if (_instance == null)
+            return;
+
+        Sound s = _instance.FindSound(name);
+        if (s?.source == null || s.clip == null)
+            return;
+
+        s.source.pitch = s.pitch + UnityEngine.Random.Range(-pitchJitter, pitchJitter);
+        s.source.PlayOneShot(s.clip, volumeScale);
+    }
+
     private void ChangeTheme(AudioClip clip)
     {
         Sound theme = FindSound(ThemeName);

@@ -1,3 +1,4 @@
+using DG.Tweening;
 using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -31,6 +32,11 @@ public class GameUI : MonoBehaviour
     [SerializeField] private Button _nextLevelButton;
     [SerializeField] private Button _levelCompleteRetryButton;
     [SerializeField] private Button _levelCompleteMainMenuButton;
+
+    [Header("Timing")]
+    [Tooltip("Time to see the death effect before the panel covers it.")]
+    [SerializeField] private float _gameOverDelay = 0.6f;
+    [SerializeField] private float _levelCompleteDelay = 0.5f;
 
     private bool _isLoading;
 
@@ -106,7 +112,7 @@ public class GameUI : MonoBehaviour
     {
         if (_hudPanel != null) _hudPanel.Hide();
         if (_pausePanel != null) _pausePanel.Hide(true);
-        if (_gameOverPanel != null) _gameOverPanel.Show();
+        ShowDelayed(_gameOverPanel, _gameOverDelay);
     }
 
     private void HandleLevelWon()
@@ -116,7 +122,13 @@ public class GameUI : MonoBehaviour
 
         if (_hudPanel != null) _hudPanel.Hide();
         if (_pausePanel != null) _pausePanel.Hide(true);
-        if (_levelCompletePanel != null) _levelCompletePanel.Show();
+        ShowDelayed(_levelCompletePanel, _levelCompleteDelay);
+    }
+
+    private void ShowDelayed(UIPanel panel, float delay)
+    {
+        if (panel != null)
+            DOVirtual.DelayedCall(delay, () => panel.Show()).SetLink(gameObject);
     }
 
     private void OnPauseClicked()

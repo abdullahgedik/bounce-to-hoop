@@ -8,6 +8,7 @@ using UnityEngine;
 public class BallMovement : MonoBehaviour
 {
     public event Action OnThrow;
+    public event Action<Vector2> OnLaunched;
     public event Action<Vector2> OnAim;
     public event Action OnAimEnd;
 
@@ -18,11 +19,12 @@ public class BallMovement : MonoBehaviour
     [Header("Settings")]
     [SerializeField] private float _dragLimit = 3;
     [SerializeField] private float _forceToAdd = 10;
-    [SerializeField] private float _throwCooldown = 0.5f;
+    [SerializeField] private float _throwCooldown = 0.15f;
 
     private InputAction _throwAction;
     private InputAction _pointAction;
     private Camera _cam;
+    private BallAirThrows _airThrows;
     private Coroutine _throwCooldownRoutine;
     private bool _isGamePaused = false;
     private bool _isThrowable = true;
@@ -32,6 +34,8 @@ public class BallMovement : MonoBehaviour
     // so the line stays under the finger while the camera follows the ball
     private Vector2 _dragStartScreen;
 
+    public float MaxImpulse => _dragLimit * _forceToAdd;
+
     private Vector2 PointerScreenPosition => _pointAction.ReadValue<Vector2>();
 
     private void Awake()
@@ -39,6 +43,7 @@ public class BallMovement : MonoBehaviour
         _throwAction = InputSystem.actions.FindAction("Gameplay/Throw");
         _pointAction = InputSystem.actions.FindAction("Gameplay/Point");
         _cam = Camera.main;
+        _airThrows = GetComponent<BallAirThrows>();
     }
 
 
@@ -67,7 +72,7 @@ public class BallMovement : MonoBehaviour
 
     private void Update()
     {
-        if (_throwAction.WasPressedThisFrame() && !_isDragging && _isThrowable && !_isGamePaused
+        if (_throwAction.WasPressedThisFrame() && !_isDragging && !_isGamePaused
             && !EventSystem.current.IsPointerOverGameObject())
         {
             DragStart();
@@ -77,10 +82,7 @@ public class BallMovement : MonoBehaviour
             Drag();
 
         if (_throwAction.WasReleasedThisFrame() && _isDragging)
-        {
             DragEnd();
-            _throwCooldownRoutine = StartCoroutine(ThrowTimer());
-        }
     }
 
     private void DragStart()
@@ -91,19 +93,35 @@ public class BallMovement : MonoBehaviour
 
     private void Drag()
     {
-        OnAim?.Invoke(GetThrowImpulse());
+        if (_airThrows.CanThrow)
+            OnAim?.Invoke(GetThrowImpulse());
+        else
+            OnAimEnd?.Invoke();
     }
 
     private void DragEnd()
     {
+        if (!_isThrowable || !_airThrows.CanThrow)
+        {
+            CancelDrag();
+            return;
+        }
+
         Vector2 impulse = GetThrowImpulse();
 
         _isDragging = false;
         _line.enabled = false;
 
         OnAimEnd?.Invoke();
+        // Before OnThrow, which unsticks the ball
+        _airThrows.Use();
         OnThrow?.Invoke();
+
+        _rb.linearVelocity = Vector2.zero;
         _rb.AddForce(impulse, ForceMode2D.Impulse);
+        OnLaunched?.Invoke(impulse);
+
+        _throwCooldownRoutine = StartCoroutine(ThrowTimer());
     }
 
     private Vector2 GetDragVector()

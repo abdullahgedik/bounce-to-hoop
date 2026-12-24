@@ -10,8 +10,9 @@ Originally made in a few hours for [Trijam #262](https://itch.io/jam/trijam-262)
 |---|---|---|---|
 | Aim & launch | Click, drag back, release | Touch, drag back, release | — |
 | Pause | `Esc` | — | `Start` |
+| Restart level | `R` | — | `Select` |
 
-Pull back like a slingshot: the further you drag, the stronger the throw (up to a limit). A dotted line shows where the ball will fly. There is a short cooldown between throws.
+Pull back like a slingshot: the further you drag, the stronger the throw (up to a limit). A dotted line shows where the ball will fly. You get one extra throw in mid-air, refilled when you land.
 
 ## Mechanics
 

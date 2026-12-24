@@ -64,6 +64,7 @@ public class StickyPortal : MonoBehaviour
         };
 
         ballSticky.SetSticky(isSticky);
+        AudioManager.PlaySfx("Portal", 1f, 0.05f);
         OnPortalTriggered?.Invoke(isSticky);
     }
 

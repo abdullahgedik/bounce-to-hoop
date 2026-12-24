@@ -52,20 +52,56 @@ MonoBehaviour:
     loop: 0
     source: {fileID: 0}
   - name: Sling
-    clip: {fileID: 0}
-    volume: 0
-    pitch: 0
+    clip: {fileID: 8300000, guid: 960bc104064d5962847c0f853e9f408e, type: 3}
+    volume: 0.6
+    pitch: 1
     loop: 0
     source: {fileID: 0}
   - name: Contact
-    clip: {fileID: 0}
-    volume: 0
-    pitch: 0
+    clip: {fileID: 8300000, guid: eca464206684565588214d4b4a1a3cc1, type: 3}
+    volume: 0.7
+    pitch: 1
     loop: 0
     source: {fileID: 0}
   - name: Dead
-    clip: {fileID: 0}
-    volume: 0
-    pitch: 0
+    clip: {fileID: 8300000, guid: a8182816dd1e50268ef23a671c3ad0cf, type: 3}
+    volume: 0.7
+    pitch: 1
+    loop: 0
+    source: {fileID: 0}
+  - name: Portal
+    clip: {fileID: 8300000, guid: 0c06cdacbdc15facb959ec2a938bcc7b, type: 3}
+    volume: 0.5
+    pitch: 1
+    loop: 0
+    source: {fileID: 0}
+  - name: Score
+    clip: {fileID: 8300000, guid: a9d70eaa3782564dab1585f892a87849, type: 3}
+    volume: 0.6
+    pitch: 1
+    loop: 0
+    source: {fileID: 0}
+  - name: Stick
+    clip: {fileID: 8300000, guid: 827f7adeaa6e58c1b2bc5fe32168325e, type: 3}
+    volume: 0.6
+    pitch: 1
+    loop: 0
+    source: {fileID: 0}
+  - name: Break
+    clip: {fileID: 8300000, guid: 25fcc9515d5c53029a4971cb6e8c9dd6, type: 3}
+    volume: 0.7
+    pitch: 1
+    loop: 0
+    source: {fileID: 0}
+  - name: Boing
+    clip: {fileID: 8300000, guid: 3ab8ff4bd5575a3f97b7c0c8eef926b5, type: 3}
+    volume: 0.6
+    pitch: 1
+    loop: 0
+    source: {fileID: 0}
+  - name: Click
+    clip: {fileID: 8300000, guid: 9c9512f603ec50a49f50f848e37e9ba5, type: 3}
+    volume: 0.4
+    pitch: 1
     loop: 0
     source: {fileID: 0}

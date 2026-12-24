@@ -17,10 +17,12 @@ public class GameManager : MonoBehaviour
     private bool _isLevelWon = false;
     private bool _isLoadingScene = false;
     private InputAction _pauseAction;
+    private InputAction _retryAction;
 
     void Awake()
     {
         _pauseAction = InputSystem.actions.FindAction("Gameplay/Pause");
+        _retryAction = InputSystem.actions.FindAction("Gameplay/Retry");
     }
 
     private void Start()
@@ -45,6 +47,11 @@ public class GameManager : MonoBehaviour
         if (_pauseAction.WasPressedThisFrame())
         {
             PauseGame();
+        }
+
+        if (_retryAction.WasPressedThisFrame())
+        {
+            Retry();
         }
     }
 

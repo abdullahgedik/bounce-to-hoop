@@ -14,9 +14,12 @@ public class BallSettle : MonoBehaviour
     [SerializeField, Range(0f, 1f)] private float _minGroundNormalY = 0.7f;
     [Tooltip("The ball still counts as grounded this long after losing contact, so tiny hops don't reset the stop timer.")]
     [SerializeField] private float _groundedGrace = 0.1f;
+    [Tooltip("How fast the ball takes over the speed of a moving platform.")]
+    [SerializeField] private float _platformGrip = 30f;
 
     private readonly ContactPoint2D[] _contacts = new ContactPoint2D[8];
     private Rigidbody2D _rb;
+    private MovingPlatform _platform;
     private float _slowTime;
     private float _lastGroundedTime = float.NegativeInfinity;
 
@@ -29,6 +32,13 @@ public class BallSettle : MonoBehaviour
     {
         if (_rb.bodyType != RigidbodyType2D.Dynamic || !_rb.IsAwake() || !IsGrounded())
         {
+            _slowTime = 0f;
+            return;
+        }
+
+        if (_platform != null)
+        {
+            RidePlatform();
             _slowTime = 0f;
             return;
         }
@@ -51,8 +61,21 @@ public class BallSettle : MonoBehaviour
         }
     }
 
+    private void RidePlatform()
+    {
+        Vector2 velocity = _rb.linearVelocity;
+
+        if (velocity.y - _platform.Velocity.y > 1f)
+            return;
+
+        velocity.x = Mathf.MoveTowards(velocity.x, _platform.Velocity.x, _platformGrip * Time.fixedDeltaTime);
+        _rb.linearVelocity = velocity;
+    }
+
     private bool IsGrounded()
     {
+        _platform = null;
+
         int count = _rb.GetContacts(_contacts);
         for (int i = 0; i < count; i++)
         {
@@ -61,6 +84,10 @@ public class BallSettle : MonoBehaviour
             if (normal.y >= _minGroundNormalY)
             {
                 _lastGroundedTime = Time.fixedTime;
+
+                if (!_contacts[i].collider.TryGetComponent(out _platform))
+                    _contacts[i].otherCollider.TryGetComponent(out _platform);
+
                 break;
             }
         }

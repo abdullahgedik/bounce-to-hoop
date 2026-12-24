@@ -60,8 +60,7 @@ public class TrajectoryPreview : MonoBehaviour
         Vector2 gravity = Physics2D.gravity * _rb.gravityScale;
         float damping = 1f / (1f + deltaTime * _rb.linearDamping);
 
-        Vector2 startVelocity = _rb.bodyType == RigidbodyType2D.Dynamic ? _rb.linearVelocity : Vector2.zero;
-        Vector2 velocity = startVelocity + impulse / _rb.mass;
+        Vector2 velocity = impulse / _rb.mass;
         Vector2 position = _rb.position;
 
         float radius = _circleCollider.radius * Mathf.Max(Mathf.Abs(transform.lossyScale.x), Mathf.Abs(transform.lossyScale.y)) * 0.9f;
