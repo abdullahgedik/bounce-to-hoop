@@ -20,6 +20,8 @@ public class BallMovement : MonoBehaviour
     [SerializeField] private float _dragLimit = 3;
     [SerializeField] private float _forceToAdd = 10;
     [SerializeField] private float _throwCooldown = 0.15f;
+    [Tooltip("Shorter drags are cancelled instead of thrown.")]
+    [SerializeField] private float _minDrag = 0.25f;
 
     private InputAction _throwAction;
     private InputAction _pointAction;
@@ -93,7 +95,7 @@ public class BallMovement : MonoBehaviour
 
     private void Drag()
     {
-        if (_airThrows.CanThrow)
+        if (_airThrows.CanThrow && IsDragLongEnough())
             OnAim?.Invoke(GetThrowImpulse());
         else
             OnAimEnd?.Invoke();
@@ -101,7 +103,7 @@ public class BallMovement : MonoBehaviour
 
     private void DragEnd()
     {
-        if (!_isThrowable || !_airThrows.CanThrow)
+        if (!_isThrowable || !_airThrows.CanThrow || !IsDragLongEnough())
         {
             CancelDrag();
             return;
@@ -128,6 +130,11 @@ public class BallMovement : MonoBehaviour
     {
         Vector2 drag = ScreenToWorld(PointerScreenPosition) - ScreenToWorld(_dragStartScreen);
         return Vector2.ClampMagnitude(drag, _dragLimit);
+    }
+
+    private bool IsDragLongEnough()
+    {
+        return GetDragVector().magnitude >= _minDrag;
     }
 
     private Vector2 GetThrowImpulse()
