@@ -17,20 +17,24 @@ Pull back like a slingshot: the further you drag, the stronger the throw (up to 
 ## Mechanics
 
 - **Hoop:** drop the ball through it from above to finish the level.
-- **Spikes:** deal damage; lose all your health and it's game over.
-- **Enemies:** patrol back and forth along a fixed route and also deal damage. They can't be defeated, so time your throws to get past them.
+- **Spikes and enemies:** touching them is game over. Enemies patrol a fixed route and can't be defeated.
 - **Portals:** teleport the ball to a linked portal.
-- **Sticky ball:** in some levels the ball turns green and sticks to surfaces instead of bouncing.
+- **Bounce pads:** launch the ball and give the mid-air throw back.
+- **Brick blocks:** a hard hit breaks them and the ball bounces back.
+- **Glass blocks:** a fast ball smashes through, a slow one bounces off.
+- **Sticky walls:** catch the ball so you can throw again from there.
+- **Moving platforms:** carry the ball back and forth.
+- **Sticky ball:** in some levels the ball turns green and sticks to every surface.
 
 The game has 10 levels, plus a main menu and an end screen.
 
 ## Tech
 
 - **Unity** 6000.6.6f1
-- **URP** with the 2D Renderer and Pixel Perfect Camera
+- **URP** with the 2D Renderer, 2D lights and Pixel Perfect Camera
 - **Cinemachine 3** for the follow camera
 - **DOTween** for tweens
-- **Input System** with project-wide actions (`Gameplay`: Throw, Point, Pause)
+- **Input System** with project-wide actions (`Gameplay`: Throw, Point, Pause, Retry)
 - **TextMesh Pro** (bundled with uGUI)
 
 ## Getting Started
@@ -48,17 +52,22 @@ The game has 10 levels, plus a main menu and an end screen.
 Assets/
 ├── _Game/
 │   ├── Animations/
-│   ├── Audios/        # Music
-│   ├── Materials/     # 2D physics materials (bouncy / not bouncy)
-│   ├── Prefabs/       # Ball, Hoop, Enemy, Spike, Portal, ...
+│   ├── Audios/        # Music and sound effects
+│   ├── Editor/        # Level switcher window
+│   ├── Materials/     # 2D physics materials
+│   ├── Prefabs/       # Core, Level, UI
 │   ├── Scenes/        # Level_00 (menu) … Level_11 (end screen), Level_Test
-│   ├── Scripts/
-│   ├── Sprites/       # Pixel-art sprites, tiles and sprite atlas
-│   └── Tilemaps/      # Brick rule tile (auto-tiling with slopes) and palette
+│   ├── Scripts/       # Ball, Core, Effects, Level, UI
+│   ├── Sprites/
+│   └── Tilemaps/      # Brick rule tile, decor tiles and palette
 ├── DOTween/
 ├── InputActions/      # Project-wide input actions
 └── Renderer/          # URP assets
 ```
+
+## Level Design
+
+Drag prefabs from `Prefabs/Level` into a scene. Switch between levels with **Tools → Bounce to the Hoop → Level Switcher**.
 
 ## History
 
