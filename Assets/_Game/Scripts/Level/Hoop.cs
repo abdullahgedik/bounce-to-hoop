@@ -8,6 +8,7 @@ public class Hoop : MonoBehaviour
     [Header("References")]
     [SerializeField] private Transform _rimLeft;
     [SerializeField] private Transform _rimRight;
+    [SerializeField] private HoopNet _net;
 
     private bool _isScored = false;
     private bool _enteredFromBelow;
@@ -54,6 +55,10 @@ public class Hoop : MonoBehaviour
         if (_wasAboveRim && !isAboveRim && ball.linearVelocity.y < 0f && IsInsideRim(ball.position.x))
         {
             _isScored = true;
+
+            if (_net != null)
+                _net.Swing();
+
             OnHoopScored?.Invoke();
         }
 
