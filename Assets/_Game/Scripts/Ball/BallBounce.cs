@@ -53,14 +53,20 @@ public class BallBounce : MonoBehaviour
 
         OnImpact?.Invoke(point, normal, impactSpeed);
 
-        if (collision.collider.TryGetComponent(out BreakableBlock block) && block.TryBreak(impactSpeed))
-        {
-            _rb.linearVelocity = _lastVelocity * block.SpeedKept;
-            return;
-        }
-
         PhysicsMaterial2D material = _circleCollider.sharedMaterial;
         float bounciness = material != null ? material.bounciness : 0f;
+
+        if (collision.collider.TryGetComponent(out BreakableBlock block) && block.TryBreak(impactSpeed))
+        {
+            if (block.PassThrough)
+            {
+                _rb.linearVelocity = _lastVelocity * block.SpeedKept;
+                return;
+            }
+
+            bounciness = block.Rebound;
+        }
+
         float fade = Mathf.InverseLerp(_minBounceSpeed, _fullBounceSpeed, impactSpeed);
         float bounceSpeed = impactSpeed * bounciness * fade;
 

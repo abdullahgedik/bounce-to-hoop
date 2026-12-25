@@ -93,6 +93,12 @@ MonoBehaviour:
     pitch: 1
     loop: 0
     source: {fileID: 0}
+  - name: Glass
+    clip: {fileID: 8300000, guid: 2f03c441d8f05ef78aa3a84951cf82fc, type: 3}
+    volume: 0.7
+    pitch: 1
+    loop: 0
+    source: {fileID: 0}
   - name: Boing
     clip: {fileID: 8300000, guid: 3ab8ff4bd5575a3f97b7c0c8eef926b5, type: 3}
     volume: 0.6

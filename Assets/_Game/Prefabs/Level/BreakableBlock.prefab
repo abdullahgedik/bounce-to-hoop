@@ -153,5 +153,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BreakableBlock
   _breakSpeed: 12
+  _passThrough: 0
   _speedKept: 0.6
+  _rebound: 0.6
+  _breakSound: Break
   _debrisColor: {r: 0.63, g: 0.33, b: 0.13, a: 1}
