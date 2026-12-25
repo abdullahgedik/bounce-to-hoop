@@ -5,6 +5,8 @@ public class TrajectoryPreview : MonoBehaviour
 {
     [Header("References")]
     [SerializeField] private Sprite _dotSprite;
+    [Tooltip("Unlit, so the dots stay bright in dark levels.")]
+    [SerializeField] private Material _dotMaterial;
 
     [Header("Settings")]
     [SerializeField] private int _dotCount = 10;
@@ -127,6 +129,9 @@ public class TrajectoryPreview : MonoBehaviour
             dot.transform.SetParent(_dotRoot, false);
             dot.sprite = _dotSprite;
             dot.sortingOrder = _sortingOrder;
+
+            if (_dotMaterial != null)
+                dot.sharedMaterial = _dotMaterial;
 
             float progress = _dotCount > 1 ? (float)i / (_dotCount - 1) : 0f;
             Color color = _dotColor;

@@ -5,8 +5,13 @@ public class BallFeedback : MonoBehaviour
     [Header("References")]
     [SerializeField] private SpriteRenderer _visual;
 
+    [Header("Aim")]
+    [Tooltip("How far the ball is pulled back at full power.")]
+    [SerializeField] private float _aimPull = 0.1f;
+    [SerializeField] private float _trembleAmount = 0.03f;
+    [SerializeField] private float _trembleSpeed = 55f;
+
     [Header("Squash")]
-    [SerializeField] private float _aimSquash = 0.25f;
     [SerializeField] private float _throwStretch = 0.35f;
     [SerializeField] private float _bounceSquash = 0.35f;
     [SerializeField] private float _springStrength = 500f;
@@ -81,14 +86,28 @@ public class BallFeedback : MonoBehaviour
     {
         _visual.color = _airThrows.CanThrow ? Color.white : _spentTint;
         UpdateSquash();
+        UpdatePull();
+    }
+
+    private void UpdatePull()
+    {
+        Vector2 offset = Vector2.zero;
+
+        if (_isAiming)
+        {
+            offset = -_axis * (_aimPull * _aimPower);
+
+            if (_aimPower >= 1f)
+                offset += Vector2.Perpendicular(_axis) * (Mathf.Sin(Time.time * _trembleSpeed) * _trembleAmount);
+        }
+
+        _pivot.position = transform.position + (Vector3)offset;
     }
 
     private void UpdateSquash()
     {
         float deltaTime = Mathf.Min(Time.deltaTime, 1f / 30f);
-        float target = _isAiming ? -_aimPower * _aimSquash : 0f;
-
-        _squashVelocity += (target - _squash) * _springStrength * deltaTime;
+        _squashVelocity -= _squash * _springStrength * deltaTime;
         _squashVelocity *= Mathf.Exp(-_springDamping * deltaTime);
         _squash += _squashVelocity * deltaTime;
 
@@ -108,6 +127,8 @@ public class BallFeedback : MonoBehaviour
     private void HandleAim(Vector2 impulse)
     {
         _isAiming = true;
+        _squash = 0f;
+        _squashVelocity = 0f;
         _aimPower = Mathf.Clamp01(impulse.magnitude / _ballMovement.MaxImpulse);
 
         if (impulse.sqrMagnitude > 0.01f)
