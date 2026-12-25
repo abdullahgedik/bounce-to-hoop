@@ -24,9 +24,10 @@ Pull back like a slingshot: the further you drag, the stronger the throw (up to 
 - **Glass blocks:** a fast ball smashes through, a slow one bounces off.
 - **Sticky walls:** catch the ball so you can throw again from there.
 - **Moving platforms:** carry the ball back and forth.
-- **Sticky ball:** in some levels the ball turns green and sticks to every surface.
+- **Sticky ball:** the ball turns green and sticks to every surface.
+- **Sticky portals:** a green one makes the ball sticky, an orange one turns it back.
 
-The game has 10 levels, plus a main menu and an end screen.
+The game has 15 levels, plus a main menu and an end screen.
 
 ## Tech
 
@@ -56,7 +57,7 @@ Assets/
 │   ├── Editor/        # Level switcher window
 │   ├── Materials/     # 2D physics materials
 │   ├── Prefabs/       # Core, Level, UI
-│   ├── Scenes/        # Level_00 (menu) … Level_11 (end screen), Level_Test
+│   ├── Scenes/        # Level_00 (menu) … Level_16 (end screen), Level_Test
 │   ├── Scripts/       # Ball, Core, Effects, Level, UI
 │   ├── Sprites/
 │   └── Tilemaps/      # Brick rule tile, decor tiles and palette
